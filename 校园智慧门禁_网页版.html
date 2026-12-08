@@ -1,0 +1,222 @@
+<!doctype html><html lang="zh-CN" data-mindx-theme-root><head><meta property="og:type" content="website"><meta property="og:site_name" content="WorkBuddy"><meta property="og:title" content="校园智慧门禁_网页版"><meta property="og:description" content="WorkBuddy 资料库"><meta property="og:image" content="https://docs.gtimg.com/mindx/icon/wb-file-html-solid.png"><meta property="og:url" content="https://www.workbuddy.cn/space/d/0xhBwToAldnfQ2MtiymAXF"><script id="mindx-initial-node-info" type="application/json">{"nodeId":"0xhBwToAldnfQ2MtiymAXF","nodeKind":"web","ext":""}</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>校园智慧门禁_网页版</title><script>window.__globalReleaseVersion="20261207-2221-mindx-release-20261207-b2876d916",window.__BUILD_INFO__={buildTime:"2026/12/07 22:21:36",gitBranch:"release/20261207",gitCommit:"b2876d916",gitCommitTime:"2026/12/07 22:14:17"},window.__mindxEdition="chinese"</script><!--
+      #1835 T4 白屏骨架：JS 就绪前由 HTML 直接渲染内容骨架（复刻
+      WorkspaceContentSkeletonPC 视觉），React createRoot 首次 render 时整体
+      替换 #root 内容，骨架自动消失。零请求；移动通知路由由下方同步脚本切换专属骨架。颜色用固定近似值
+      （CSS 变量所在的 globals.css 此时尚未加载）。use-record-service 的
+      isReady gating 同步渲染同款组件骨架，保证「HTML 骨架 → React 骨架 →
+      内容」全程无白屏帧。
+    --><script data-notification-background>!function(){var t=new URLSearchParams(window.location.search);if(("miniprogram"===window.__wxjs_environment||/mobile|android|iphone|ipad|ipod|miniprogram/i.test(navigator.userAgent))&&"app"===t.get("platform")&&/^\/space\/notifications?\/?$/i.test(window.location.pathname)){var a=t.get("theme");"light"!==a&&"dark"!==a&&(a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),document.documentElement.classList.toggle("dark","dark"===a),document.documentElement.setAttribute("data-notification-app-background",a)}}()</script><style>
+      :root[data-standard-boot-theme],
+      :root[data-standard-boot-theme] body,
+      :root[data-standard-boot-theme] #root {
+        background-color: var(--bg-default, #ffffff);
+      }
+      :root[data-standard-boot-theme="dark"],
+      :root[data-standard-boot-theme="dark"] body,
+      :root[data-standard-boot-theme="dark"] #root {
+        background-color: var(--bg-default, #0f1117);
+      }
+      /* 首屏骨架先于应用 CSS 绘制，需提前消除浏览器默认边距。 */
+      body {
+        margin: 0;
+      }
+
+      /* 通知 App 的画布底色覆盖 HTML → React 空档，运行期由 root.dark 驱动。 */
+      :root[data-notification-app-background],
+      :root[data-notification-app-background] body,
+      :root[data-notification-app-background] #root {
+        background-color: #f8f8f8;
+      }
+      :root[data-notification-app-background="dark"],
+      :root[data-notification-app-background="dark"] body,
+      :root[data-notification-app-background="dark"] #root,
+      :root.dark[data-notification-app-background="runtime"],
+      :root.dark[data-notification-app-background="runtime"] body,
+      :root.dark[data-notification-app-background="runtime"] #root {
+        background-color: #1a1a1a;
+      }
+
+      .boot-skeleton {
+        display: flex;
+        justify-content: center;
+        box-sizing: border-box;
+        min-height: 100vh;
+        padding: 64px 56px 48px;
+        background: #ffffff;
+      }
+      .boot-skeleton__inner {
+        width: min(760px, 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+      .boot-skeleton__group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .boot-skeleton__grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px 20px;
+        padding-top: 4px;
+      }
+      .boot-skeleton__row {
+        background: #f1f5f9;
+        border-radius: 4px;
+        animation: boot-skeleton-pulse 1.5s ease-in-out infinite;
+      }
+      @keyframes boot-skeleton-pulse {
+        50% {
+          opacity: 0.5;
+        }
+      }
+      @media (max-width: 768px) {
+        .boot-skeleton {
+          padding: 32px 24px;
+        }
+        .boot-skeleton__grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        .boot-skeleton {
+          background: #0f1117;
+        }
+        .boot-skeleton__row {
+          background: rgba(255, 255, 255, 0.06);
+        }
+      }
+      /* 宿主 URL 主题优先于系统偏好，仅作用于 React 接管前的占位。 */
+      .boot-skeleton[data-boot-theme="light"] {
+        background: #ffffff;
+      }
+      .boot-skeleton[data-boot-theme="dark"] {
+        background: #0f1117;
+      }
+      [data-boot-theme="light"] .boot-skeleton__row {
+        background: #f1f5f9;
+      }
+      [data-boot-theme="dark"] .boot-skeleton__row {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-skeleton__row {
+          animation: none;
+        }
+      }
+      /* DESIGN_FALLBACK: React/globals.css 尚未加载，静态复刻通知骨架的
+       * 8/12/20px 间距、8px 圆角及 Ardot 1396:1900 渐变与尺寸。 */
+      .boot-skeleton.boot-notification {
+        --boot-notification-rgb: 0, 0, 0;
+        display: block;
+        padding: 8px 0;
+      }
+      /* 仅移动 App 通知首屏与通知面板使用相同底色。 */
+      .boot-skeleton.boot-notification-app {
+        background: #f8f8f8;
+      }
+      @media (prefers-color-scheme: dark) {
+        .boot-skeleton.boot-notification-app {
+          background: #1a1a1a;
+        }
+      }
+      .boot-notification-app[data-boot-theme="light"] {
+        background: #f8f8f8;
+      }
+      .boot-notification-app[data-boot-theme="dark"],
+      :root.dark .boot-notification-app {
+        background: #1a1a1a;
+      }
+      :root.light .boot-notification-app {
+        background: #f8f8f8;
+      }
+      .boot-notification__row {
+        display: flex;
+        box-sizing: border-box;
+        height: 74px;
+        padding: 12px 20px;
+        gap: 12px;
+      }
+      .boot-notification__avatar,
+      .boot-notification__line {
+        background: linear-gradient(
+          90deg,
+          rgba(var(--boot-notification-rgb), 0.08) 0%,
+          rgba(var(--boot-notification-rgb), 0.04) 79.9%,
+          rgba(var(--boot-notification-rgb), 0.08) 100%
+        );
+        animation: boot-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      .boot-notification__avatar {
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        margin-top: 8px;
+        border-radius: 50%;
+      }
+      .boot-notification__content {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .boot-notification__line {
+        width: 230px;
+        max-width: 100%;
+        height: 20px;
+        border-radius: 8px;
+      }
+      .boot-notification__line + .boot-notification__line {
+        width: 170px;
+        height: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .boot-skeleton.boot-notification {
+          --boot-notification-rgb: 255, 255, 255;
+        }
+      }
+      .boot-skeleton.boot-notification[data-boot-theme="light"] {
+        --boot-notification-rgb: 0, 0, 0;
+      }
+      .boot-skeleton.boot-notification[data-boot-theme="dark"] {
+        --boot-notification-rgb: 255, 255, 255;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-notification__avatar,
+        .boot-notification__line {
+          animation: none;
+        }
+      }
+    </style><link href="https://static.workbuddy.cn/web/library/b2876d916a0cf94fe6a5cb69c0757f405dc93c38/cnb-2u9-1k98dmtc5/favicon.svg" rel="icon"><script defer src="https://static.workbuddy.cn/web/library/b2876d916a0cf94fe6a5cb69c0757f405dc93c38/cnb-2u9-1k98dmtc5/js/57162.b984c286.js"></script><script defer src="https://static.workbuddy.cn/web/library/b2876d916a0cf94fe6a5cb69c0757f405dc93c38/cnb-2u9-1k98dmtc5/js/92620.05d40aea.js"></script><script defer src="https://static.workbuddy.cn/web/library/b2876d916a0cf94fe6a5cb69c0757f405dc93c38/cnb-2u9-1k98dmtc5/js/73712.b7688c34.js"></script><script defer src="https://static.workbuddy.cn/web/library/b2876d916a0cf94fe6a5cb69c0757f405dc93c38/cnb-2u9-1k98dmtc5/js/main.99366138.js"></script><script defer src="https://static.workbuddy.cn/web/library/b2876d916a0cf94fe6a5cb69c0757f405dc93c38/cnb-2u9-1k98dmtc5/js/pc-tokens.400ff4ea.js"></script><link href="https://static.workbuddy.cn/web/library/b2876d916a0cf94fe6a5cb69c0757f405dc93c38/cnb-2u9-1k98dmtc5/css/73712.a2323a0b.css" rel="stylesheet"><link href="https://static.workbuddy.cn/web/library/b2876d916a0cf94fe6a5cb69c0757f405dc93c38/cnb-2u9-1k98dmtc5/css/main.7e782476.css" rel="stylesheet"><link href="https://static.workbuddy.cn/web/library/b2876d916a0cf94fe6a5cb69c0757f405dc93c38/cnb-2u9-1k98dmtc5/css/pc-tokens.f7140676.css" rel="stylesheet"></head><body class="mindx-web-root"><div id="root">
+      <div class="boot-skeleton" role="status" aria-live="polite" aria-label="正在加载">
+        <div class="boot-skeleton__inner">
+          <div class="boot-skeleton__group">
+            <div class="boot-skeleton__row" style="width: 48%; height: 34px"></div>
+            <div class="boot-skeleton__row" style="width: 32%; height: 14px"></div>
+          </div>
+          <div class="boot-skeleton__group">
+            <div class="boot-skeleton__row" style="width: 100%; height: 16px"></div>
+            <div class="boot-skeleton__row" style="width: 92%; height: 16px"></div>
+            <div class="boot-skeleton__row" style="width: 76%; height: 16px"></div>
+          </div>
+          <div class="boot-skeleton__group">
+            <div class="boot-skeleton__row" style="width: 96%; height: 16px"></div>
+            <div class="boot-skeleton__row" style="width: 88%; height: 16px"></div>
+            <div class="boot-skeleton__row" style="width: 68%; height: 16px"></div>
+          </div>
+          <div class="boot-skeleton__grid">
+            <div class="boot-skeleton__row" style="height: 18px"></div>
+            <div class="boot-skeleton__row" style="height: 18px"></div>
+            <div class="boot-skeleton__row" style="height: 18px"></div>
+            <div class="boot-skeleton__row" style="height: 18px"></div>
+            <div class="boot-skeleton__row" style="height: 18px"></div>
+            <div class="boot-skeleton__row" style="height: 18px"></div>
+            <div class="boot-skeleton__row" style="height: 18px"></div>
+            <div class="boot-skeleton__row" style="height: 18px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script data-notification-boot>!function(){var t=document.querySelector("#root > .boot-skeleton");if(t){var o=window.location.pathname,i=window.history.state,e=i&&"object"==typeof i&&!Array.isArray(i)&&i.usr,a=e&&"object"==typeof e&&!Array.isArray(e)&&1===Object.keys(e).length&&"workbuddyRuntimeEntry"===Object.keys(e)[0]&&Object.prototype.hasOwnProperty.call(e,"workbuddyRuntimeEntry")&&"standard-iframe"===e.workbuddyRuntimeEntry;if(window.parent!==window&&("/space/extension-preview"===o||"/space/common-preview"===o||"/space/channel-library"===o||a)){var n=new URLSearchParams(window.location.search).get("theme");"light"!==n&&"dark"!==n&&(n=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),document.documentElement.setAttribute("data-standard-boot-theme",n),document.documentElement.classList.toggle("dark","dark"===n),t.remove();return}var r=new URLSearchParams(window.location.search),d=r.get("theme");("light"===d||"dark"===d)&&t.setAttribute("data-boot-theme",d);var s=/^\/space\/notifications?\/?$/i.test(window.location.pathname),c="miniprogram"===window.__wxjs_environment||/mobile|android|iphone|ipad|ipod|miniprogram/i.test(navigator.userAgent);s&&c&&(t.classList.add("boot-notification"),"app"===r.get("platform")&&t.classList.add("boot-notification-app"),t.setAttribute("aria-label","正在加载内容"),t.innerHTML=Array(9).join('<div class="boot-notification__row" aria-hidden="true"><div class="boot-notification__avatar"></div><div class="boot-notification__content"><div class="boot-notification__line"></div><div class="boot-notification__line"></div></div></div>'),document.body.classList.add("boot-notification-page"))}}()</script></body></html>
